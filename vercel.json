@@ -1,0 +1,25 @@
+{
+  "functions": {
+    "api/candles.js": {
+      "maxDuration": 30
+    },
+    "api/flows.js": {
+      "maxDuration": 30
+    },
+    "api/deals.js": {
+      "maxDuration": 30
+    },
+    "api/research.js": {
+      "maxDuration": 300
+    },
+    "api/screener.js": {
+      "maxDuration": 300
+    },
+    "api/dcf.js": {
+      "maxDuration": 300
+    },
+    "api/desk.js": {
+      "maxDuration": 300
+    }
+  }
+}
