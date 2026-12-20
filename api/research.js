@@ -33,11 +33,17 @@ const RS_SCHEMA=`Return ONLY one JSON object, no prose before or after, with the
 "valuation":{"pe":number,"peHistMedian":number,"evEbitda":number,"pb":number,"fcfYield":number,"scenarios":[{"case":"Bear|Base|Bull","value":number per share,"assumptions":""}],"fairValue":number,"entryPrice":number,"view":"Undervalued|Fairly valued|Expensive","note":""},
 "peers":[{"name":"","revGrowth":number,"ebitdaMargin":number,"roe":number,"roce":number,"debtEquity":number,"pe":number}],
 "technical":{"trend":"","phase":"","support":[numbers],"resistance":[numbers],"note":""},
+"cashflow":{"unit":"₹ crore","periods":["FY21","FY22","FY23","FY24","FY25"],"revenue":[numbers],"netProfit":[numbers],"cfo":[numbers],"cfi":[numbers],"cff":[numbers],"capex":[cash spent on fixed assets, positive numbers],"openingCash":[numbers],"closingCash":[numbers],
+"cfoBridge":{"period":"latest year","netProfit":number,"nonCash":number (depreciation, amortisation and other non-cash items),"receivables":number (cash effect: negative if receivables rose),"inventory":number,"payables":number,"otherWc":number,"taxPaid":number (negative),"other":number},
+"investing":{"period":"","capex":number (negative),"acquisitions":number (negative),"assetSales":number,"investments":number (net purchase negative / sale positive of financial investments),"other":number},
+"financing":{"period":"","borrowing":number,"repayment":number (negative),"equity":number,"buyback":number (negative),"dividends":number (negative),"interest":number (negative),"other":number},
+"wcDays":{"period":"","inventory":number,"receivable":number,"payable":number},
+"fcfDefinition":"the company's own FCF definition if it reports one","notes":["one-offs, reclassifications, big items"]},
 "risks":[{"risk":"","severity":"High|Medium|Low","watch":"","invalidates":""}],
 "monitor":["5 items"],
 "news":[{"date":"","headline":"","url":"https://..."}],
 "sources":[{"title":"","url":"https://..."}]}
-Include 4-8 financial rows (revenue, EBITDA margin %, PAT, EPS, ROE %, ROCE %, debt/equity, OCF/PAT), 3-5 peers, 5 risks, up to 5 latest news items from the last 60 days.`;
+Include 4-8 financial rows (revenue, EBITDA margin %, PAT, EPS, ROE %, ROCE %, debt/equity, OCF/PAT), 3-5 peers, 5 risks, up to 5 latest news items from the last 60 days. Fill "cashflow" from the consolidated cash flow statement (Ind AS 7) for the last 5 fiscal years, oldest first; use null for anything not verified. For banks, NBFCs and insurers set "cashflow" to null.`;
 function rsPrompt(q,lang,live){
  const L={en:'English',gu:'Gujarati (ગુજરાતી)',hi:'Hindi (हिन्दी)'}[lang]||'English';
  let d='';if(live&&live.price){d=`\nVERIFIED MARKET DATA from the exchange feed (use these exact numbers for price and technicals; do not override them):\nprice ${live.price} on ${live.date}`;if(live.tech){const t=live.tech;d+=`; 20/50/100/200-day MA ${t.ma20}/${t.ma50}/${t.ma100}/${t.ma200}; 52-week high ${t.hi52}, low ${t.lo52}; 3m return ${t.r3m}%, 6m ${t.r6m}%, 1y ${t.r1y}%; 6m relative strength vs Nifty ${t.rs6m} pts; 20-day vs 100-day volume ${t.volRatio}x`}}
@@ -80,7 +86,7 @@ async function market(ticker) {
 async function askClaude(prompt) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("ANTHROPIC_API_KEY is not set on the server."), { status: 501 });
-  const body = { model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5", max_tokens: 12000,
+  const body = { model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5", max_tokens: 16000,
     tools: [{ type: "web_search_20250305", name: "web_search", max_uses: +(process.env.MAX_SEARCHES || 10) }] };
   let messages = [{ role: "user", content: prompt }], last = null; const cites = [];
   for (let turn = 0; turn < 4; turn++) {

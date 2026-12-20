@@ -387,6 +387,28 @@ td .sec{display:block;font-size:12px;color:var(--mut)}
 </section>
 
 <style>
+.cf h4{font:700 16px "Space Grotesk",sans-serif;margin:14px 0 6px}
+.wf{display:grid;gap:6px;margin:8px 0}
+.wf>div{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:13.5px}
+.wf .tk{position:relative;height:20px;background:var(--pale);border-radius:4px}
+.wf .tk i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.wf .tk b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
+.wf em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.wf .tot span{font-weight:700}
+.cfm{font-size:13px;color:var(--mut);background:var(--pale);border-radius:8px;padding:6px 10px;display:inline-block;margin-top:4px;font-variant-numeric:tabular-nums}
+.yb{display:flex;gap:14px;align-items:flex-end;height:150px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.yb .g{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
+.yb .g i{flex:1;border-radius:3px 3px 0 0;min-height:1px}
+.yb .g i.neg{border-radius:0 0 3px 3px;opacity:.55}
+.ybl{display:flex;gap:14px;padding:4px 4px 0;font-size:12px;color:var(--mut)}.ybl span{flex:1;text-align:center}
+.lg2{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.lg2 span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px;background:var(--c)}
+.flag2{border-inline-start:3px solid var(--dn);padding:4px 10px;margin:6px 0;font-size:14px}
+.ok2{border-inline-start:3px solid var(--up);padding:4px 10px;margin:6px 0;font-size:14px}
+.ccc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:600 15px "Space Grotesk",sans-serif;margin:6px 0}
+.ccc span{background:var(--pale);border-radius:8px;padding:6px 10px}
+</style>
+
+<style>
 .rsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .rsbar input[type=search]{flex:1 1 240px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;min-height:46px}
 .rsbar select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:16px;min-height:46px}
@@ -478,6 +500,7 @@ td .sec{display:block;font-size:12px;color:var(--mut)}
 <div class="card"><h3>Support, resistance, liquidity</h3><p>Support and resistance are the nearest 5-candle swing low and high around the price. Liquidity is the next pool of stops beyond them: the swing below support (or the previous day's low) for longs, and the swing above resistance (or the previous day's high) for shorts.</p></div>
 <div class="card"><h3>Liquidity score (0–100)</h3><ol><li>Momentum: today's change (30%)</li><li>Volume surge: last 30 minutes against the prior 5 hours (20%)</li><li>Trend alignment: price vs VWAP, EMA 20 vs 50, direction of the day (25%)</li><li>Cleanliness: efficiency of the last 30 candles (15%)</li><li>Closeness to the order block (10%)</li></ol><p>Choppy stocks (efficiency under 0.12) score 0 and leave the boards.</p></div>
 <div class="card"><h3>Entry, stop, target</h3><p>Entry is the edge of the order block, the stop sits 0.25 ATR beyond its far side, and the target is the opposite level if it pays at least 1.5R, otherwise 2R. Status shows whether price is inside the block, within 1.5 ATR of it, or away.</p></div>
+<div class="card"><h3>Reading a company's cash flow</h3><p>Profit is an accounting figure; cash is what actually moved. Each Company research report splits the cash flow statement into three flows and checks them:</p><ol><li><b>Operating (CFO):</b> cash from running the business. Start from profit, add back non-cash costs like depreciation, then adjust for working capital: rising receivables and stock use cash, rising payables keep it.</li><li><b>Investing (CFI):</b> capex, acquisitions and investments, minus anything sold. Negative is normal for a growing company; ask what returns the spending will earn.</li><li><b>Financing (CFF):</b> new loans and shares in; repayments, dividends, buybacks and interest out. Cash raised by borrowing is not cash earned.</li></ol><p><b>Formulas the page uses:</b> closing cash = opening + CFO + CFI + CFF · free cash flow = CFO − capex · cash conversion = CFO ÷ net profit · FCF margin = FCF ÷ revenue · cash conversion cycle = inventory days + receivable days − payable days.</p><p>Read several years together, and treat red flags as questions to investigate. Banks, NBFCs and insurers need different analysis.</p></div>
 <div class="card"><h3>Analyze your own candles</h3><p style="margin-top:0">Paste 5-minute candles as <code>time,open,high,low,close,volume</code> (time as epoch seconds or 2026-12-15 09:15).</p>
 <textarea id="own" rows="5" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px" placeholder="2026-12-15 09:15,836.2,838.4,835.1,837.9,120000"></textarea>
 <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><input id="ownName" value="MYSTOCK" aria-label="Name" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:16px;width:140px;min-height:44px"><button class="btn" id="ownGo">Analyze</button><span class="note" id="ownMsg" style="margin:0"></span></div></div>
@@ -1013,17 +1036,89 @@ const RS_SCHEMA=`Return ONLY one JSON object, no prose before or after, with the
 "valuation":{"pe":number,"peHistMedian":number,"evEbitda":number,"pb":number,"fcfYield":number,"scenarios":[{"case":"Bear|Base|Bull","value":number per share,"assumptions":""}],"fairValue":number,"entryPrice":number,"view":"Undervalued|Fairly valued|Expensive","note":""},
 "peers":[{"name":"","revGrowth":number,"ebitdaMargin":number,"roe":number,"roce":number,"debtEquity":number,"pe":number}],
 "technical":{"trend":"","phase":"","support":[numbers],"resistance":[numbers],"note":""},
+"cashflow":{"unit":"₹ crore","periods":["FY21","FY22","FY23","FY24","FY25"],"revenue":[numbers],"netProfit":[numbers],"cfo":[numbers],"cfi":[numbers],"cff":[numbers],"capex":[cash spent on fixed assets, positive numbers],"openingCash":[numbers],"closingCash":[numbers],
+"cfoBridge":{"period":"latest year","netProfit":number,"nonCash":number (depreciation, amortisation and other non-cash items),"receivables":number (cash effect: negative if receivables rose),"inventory":number,"payables":number,"otherWc":number,"taxPaid":number (negative),"other":number},
+"investing":{"period":"","capex":number (negative),"acquisitions":number (negative),"assetSales":number,"investments":number (net purchase negative / sale positive of financial investments),"other":number},
+"financing":{"period":"","borrowing":number,"repayment":number (negative),"equity":number,"buyback":number (negative),"dividends":number (negative),"interest":number (negative),"other":number},
+"wcDays":{"period":"","inventory":number,"receivable":number,"payable":number},
+"fcfDefinition":"the company's own FCF definition if it reports one","notes":["one-offs, reclassifications, big items"]},
 "risks":[{"risk":"","severity":"High|Medium|Low","watch":"","invalidates":""}],
 "monitor":["5 items"],
 "news":[{"date":"","headline":"","url":"https://..."}],
 "sources":[{"title":"","url":"https://..."}]}
-Include 4-8 financial rows (revenue, EBITDA margin %, PAT, EPS, ROE %, ROCE %, debt/equity, OCF/PAT), 3-5 peers, 5 risks, up to 5 latest news items from the last 60 days.`;
+Include 4-8 financial rows (revenue, EBITDA margin %, PAT, EPS, ROE %, ROCE %, debt/equity, OCF/PAT), 3-5 peers, 5 risks, up to 5 latest news items from the last 60 days. Fill "cashflow" from the consolidated cash flow statement (Ind AS 7) for the last 5 fiscal years, oldest first; use null for anything not verified. For banks, NBFCs and insurers set "cashflow" to null.`;
 function rsPrompt(q,lang,live){
  const L={en:'English',gu:'Gujarati (ગુજરાતી)',hi:'Hindi (हिन्दी)'}[lang]||'English';
  let d='';if(live&&live.price){d=`\nVERIFIED MARKET DATA from the exchange feed (use these exact numbers for price and technicals; do not override them):\nprice ${live.price} on ${live.date}`;if(live.tech){const t=live.tech;d+=`; 20/50/100/200-day MA ${t.ma20}/${t.ma50}/${t.ma100}/${t.ma200}; 52-week high ${t.hi52}, low ${t.lo52}; 3m return ${t.r3m}%, 6m ${t.r6m}%, 1y ${t.r1y}%; 6m relative strength vs Nifty ${t.rs6m} pts; 20-day vs 100-day volume ${t.volRatio}x`}}
  return `${RS_FRAMEWORK}\n\nCOMPANY TO ANALYSE: ${q} (Indian listed company; resolve the NSE ticker). Today is ${new Date().toDateString()}.${d}\n\nWrite all prose values in ${L}; keep JSON keys, numbers, tickers and the decision word in English.\n\n${RS_SCHEMA}`;
 }
 function rsParse(text){const t=String(text||'');let s=t;const f=t.lastIndexOf('```json');if(f>=0){s=t.slice(f+7);const e=s.indexOf('```');if(e>=0)s=s.slice(0,e)}const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<=a)throw new Error('No report returned');return JSON.parse(s.slice(a,b+1))}
+
+// ---------- Cash flow analysis (company research) ----------
+function cfWaterfall(steps,unit){ // steps: [{l,v,total?}] running from 0
+ let run=0;const pts=[];for(const s of steps){if(s.total){pts.push({...s,a:0,b:s.v});run=s.v}else{pts.push({...s,a:run,b:run+s.v});run+=s.v}}
+ const lo=Math.min(0,...pts.map(p=>Math.min(p.a,p.b))),hi=Math.max(0,...pts.map(p=>Math.max(p.a,p.b)))||1,sp=hi-lo||1,X=v=>(v-lo)/sp*100;
+ return `<div class="wf">${pts.map(p=>{const l=X(Math.min(p.a,p.b)),w=Math.max(.6,Math.abs(X(p.b)-X(p.a)));const c=p.total?'var(--cobt)':p.v>=0?'var(--up)':'var(--dn)';
+  return `<div class="${p.total?'tot':''}"><span>${esc(p.l)}</span><span class="tk">${lo<0?`<b style="left:${X(0)}%"></b>`:''}<i style="left:${l}%;width:${w}%;background:${c}"></i></span><em class="${p.total?'':p.v>=0?'up':'dn'}">${p.total?'':p.v>=0?'+':''}${cr0(p.v)}</em></div>`}).join('')}</div>`}
+function cfSeries(cf,k){return(cf[k]||[]).map(N)}
+function cfAnalyse(cf,sector){
+ const P=cf.periods||[],n=P.length,g=k=>cfSeries(cf,k),rev=g('revenue'),np=g('netProfit'),cfo=g('cfo'),cfi=g('cfi'),cff=g('cff'),cx=g('capex').map(v=>v==null?null:Math.abs(v)),oc=g('openingCash'),cc=g('closingCash');
+ const fcf=cfo.map((v,i)=>v!=null&&cx[i]!=null?v-cx[i]:null),conv=cfo.map((v,i)=>v!=null&&np[i]?v/np[i]:null),cfoM=cfo.map((v,i)=>v!=null&&rev[i]?v/rev[i]*100:null),fcfM=fcf.map((v,i)=>v!=null&&rev[i]?v/rev[i]*100:null);
+ const prof=cfo.map((o,i)=>{const a=o,b=cfi[i],c=cff[i];if(a==null||b==null||c==null)return null;
+  if(a>=0&&b<0&&c<0)return['Established','Operations fund investment and payouts to lenders/shareholders.','ok'];
+  if(a>=0&&b<0&&c>=0)return Math.abs(b)>a?['Expanding','Investment is larger than operating cash; the gap is funded by borrowing or equity.','warn']:['Growing','Operations cover investment, and the company is also raising money.','warn'];
+  if(a<0&&c>0)return['Externally funded','Borrowing or equity covers operating cash losses: check the runway.','bad'];
+  if(b>0&&a<0)return['Asset disposal','Investing inflows (asset or investment sales) are supporting the cash balance.','bad'];
+  if(a>=0&&b>=0)return['Cash rich, harvesting','Operations and investment sales both bring in cash.','ok'];
+  return['Mixed','No standard pattern this year.','warn']});
+ const L=n-1,flags=[],good=[];
+ const last=(a)=>{for(let i=n-1;i>=0;i--)if(a[i]!=null)return i;return -1};
+ // red flags
+ let pr=0;for(let i=1;i<n;i++)if(np[i]!=null&&np[i-1]!=null&&cfo[i]!=null&&cfo[i-1]!=null&&np[i]>np[i-1]&&cfo[i]<cfo[i-1])pr++;
+ if(pr>=2)flags.push(`Profit rose while operating cash fell in ${pr} of the last ${n-1} years.`);
+ const lowConv=conv.filter(v=>v!=null&&v<.7).length;if(lowConv>=2)flags.push(`Operating cash was under 70% of profit in ${lowConv} years: profits are not turning into cash.`);
+ const negF=fcf.filter(v=>v!=null&&v<0).length;if(negF>=3)flags.push(`Free cash flow was negative in ${negF} of ${n} years.`);
+ for(let i=0;i<n;i++)if(cfo[i]!=null&&cfo[i]<0&&cff[i]!=null&&cff[i]>0){flags.push(`${P[i]}: borrowing or equity covered negative operating cash.`);break}
+ for(let i=0;i<n;i++)if(cfi[i]!=null&&cfi[i]>0&&cfo[i]!=null&&cfo[i]<=0){flags.push(`${P[i]}: positive investing cash came while operations burned cash: check if assets were sold.`);break}
+ const b=cf.cfoBridge||{};if(N(b.receivables)!=null&&N(b.netProfit)&&-N(b.receivables)>.25*Math.abs(N(b.netProfit)))flags.push(`${b.period||'Latest year'}: rising receivables absorbed ₹${cr0(-N(b.receivables))} Cr, over a quarter of profit.`);
+ const fi=cf.financing||{};if(N(fi.borrowing)&&N(fi.repayment)!=null&&N(fi.borrowing)>Math.abs(N(fi.repayment))*1.5&&N(fi.borrowing)>0)flags.push(`${fi.period||'Latest year'}: new borrowing (₹${cr0(N(fi.borrowing))} Cr) far exceeded repayments.`);
+ // positives
+ const i=last(conv);if(i>=0&&conv[i]>=.9)good.push(`${P[i]}: ₹${(conv[i]*100).toFixed(0)} of operating cash for every ₹100 of profit.`);
+ if(fcf.filter(v=>v!=null).length&&fcf.filter(v=>v!=null).every(v=>v>0))good.push('Free cash flow was positive every year shown.');
+ return{P,n,rev,np,cfo,cfi,cff,cx,oc,cc,fcf,conv,cfoM,fcfM,prof,flags,good,L}}
+function cfSection(r){const cf=r.cashflow;
+ const fin=/bank|nbfc|financ|insur|lend/i.test(String(r.sector||''));
+ if(!cf||!(cf.periods||[]).length)return `<div class="rsc cf" style="grid-column:1/-1"><h3>2b · Cash flow: where the money moves</h3><p class="k">${fin?'Cash flow analysis is not meaningful for banks, NBFCs and insurers: lending and deposits run through operating cash flow. Use NIM, asset quality and capital adequacy instead.':'No verified cash flow figures were found for this company.'}</p></div>`;
+ const A=cfAnalyse(cf,r.sector),{P,n}=A;const li=(()=>{for(let i=n-1;i>=0;i--)if(A.cfo[i]!=null)return i;return n-1})();
+ const op=A.oc[li],cl=A.cc[li],o=A.cfo[li],iv=A.cfi[li],f=A.cff[li];
+ let bridge='';if(op!=null&&o!=null&&iv!=null&&f!=null){const calc=op+o+iv+f,diff=cl!=null?cl-calc:0;
+  bridge=`<h4>Cash bridge, ${esc(P[li])}</h4>${cfWaterfall([{l:'Opening cash',v:op,total:1},{l:'Operating (CFO)',v:o},{l:'Investing (CFI)',v:iv},{l:'Financing (CFF)',v:f},...(Math.abs(diff)>.5?[{l:'FX and other',v:diff}]:[]),{l:'Closing cash',v:cl??calc,total:1}])}
+  <span class="cfm">${cr0(op)} ${o>=0?'+':'−'} ${cr0(Math.abs(o))} ${iv>=0?'+':'−'} ${cr0(Math.abs(iv))} ${f>=0?'+':'−'} ${cr0(Math.abs(f))}${Math.abs(diff)>.5?` ${diff>=0?'+':'−'} ${cr0(Math.abs(diff))}`:''} = ${cr0(cl??calc)}</span>${cl!=null&&Math.abs(diff)>Math.max(5,Math.abs(cl)*.05)?'<p class="k">The reported closing cash differs from the sum of the three flows: exchange-rate effects or a definition difference (e.g. bank overdrafts) explain the gap.</p>':''}
+  <p class="k">${f>0&&o<f?'More of this year\'s cash came from financing than from operations: cash raised is not cash earned.':o>0?'Operations were the main source of cash this year.':''}</p>`}
+ const b=cf.cfoBridge||{};let walk='';if(N(b.netProfit)!=null){const items=[['Non-cash costs (D&A etc.)',b.nonCash],['Receivables',b.receivables],['Inventory',b.inventory],['Payables',b.payables],['Other working capital',b.otherWc],['Tax paid',b.taxPaid],['Other',b.other]].filter(x=>N(x[1])!=null&&N(x[1])!==0);
+  const sum=N(b.netProfit)+items.reduce((s,x)=>s+N(x[1]),0),target=A.cfo[P.indexOf(b.period)>=0?P.indexOf(b.period):li];const res=target!=null?target-sum:0;if(target!=null&&Math.abs(res)>.5)items.push(['Unexplained / rounding',res]);
+  walk=`<h4>From profit to operating cash, ${esc(b.period||P[li])}</h4>${cfWaterfall([{l:'Net profit',v:N(b.netProfit),total:1},...items.map(([l,v])=>({l,v:N(v)})),{l:'Operating cash (CFO)',v:target??sum,total:1}])}
+  <span class="cfm">₹${cr0(N(b.netProfit))} of profit became ₹${cr0(target??sum)} of operating cash (${N(b.netProfit)?((target??sum)/N(b.netProfit)).toFixed(2)+'×':'—'})</span>`}
+ const wd=cf.wcDays||{};let wc='';if(N(wd.inventory)!=null||N(wd.receivable)!=null){const ccc=(N(wd.inventory)||0)+(N(wd.receivable)||0)-(N(wd.payable)||0);
+  wc=`<h4>Where cash gets stuck: working capital, ${esc(wd.period||P[li])}</h4><div class="ccc"><span>Inventory ${NF(wd.inventory,0)} d</span>+<span>Receivables ${NF(wd.receivable,0)} d</span>−<span>Payables ${NF(wd.payable,0)} d</span>=<span style="background:var(--cob);color:#fff">${ccc.toFixed(0)} days</span></div><p class="k">Cash conversion cycle: how long money is tied up between paying suppliers and collecting from customers. ${ccc<0?'Negative: suppliers fund the business.':ccc>90?'Long cycle: growth will consume a lot of cash.':''}</p>`}
+ const tb=(t,o2)=>{const rows=Object.entries(o2).filter(([k,v])=>k!=='period'&&N(v)!=null&&N(v)!==0);if(!rows.length)return'';const s=rows.reduce((a,[,v])=>a+N(v),0);
+  return `<div><h4>${t} ${o2.period?'<span class="k">'+esc(o2.period)+'</span>':''}</h4><table class="pt"><tbody>${rows.map(([k,v])=>`<tr><td>${{capex:'Capital expenditure',acquisitions:'Acquisitions (net cash)',assetSales:'Sale of assets',investments:'Financial investments (net)',borrowing:'New borrowing',repayment:'Loan repayment',equity:'Shares issued',buyback:'Share buyback',dividends:'Dividends paid',interest:'Interest paid',other:'Other'}[k]||esc(k)}</td><td class="${N(v)>=0?'up':'dn'}">${N(v)>=0?'+':''}${cr0(N(v))}</td></tr>`).join('')}<tr class="trow"><td>Net</td><td>${s>=0?'+':''}${cr0(s)}</td></tr></tbody></table></div>`};
+ const ib=tb('Where it invested (CFI)',cf.investing||{}),fb=tb('Who funded it (CFF)',cf.financing||{});
+ const mx=Math.max(1,...[...A.np,...A.cfo,...A.fcf].filter(v=>v!=null).map(Math.abs));const bar=(v,c)=>v==null?'<i style="height:0"></i>':`<i class="${v<0?'neg':''}" style="height:${Math.abs(v)/mx*100}%;background:${c}" title="${cr0(v)}"></i>`;
+ const trend=`<h4>Profit vs operating cash vs free cash, ${esc(P[0])}–${esc(P[n-1])}</h4><div class="yb">${P.map((_,i)=>`<div class="g">${bar(A.np[i],'var(--mut)')}${bar(A.cfo[i],'var(--cobt)')}${bar(A.fcf[i],'var(--up)')}</div>`).join('')}</div><div class="ybl">${P.map(p=>`<span>${esc(p)}</span>`).join('')}</div><div class="lg2"><span style="--c:var(--mut)">Net profit</span><span style="--c:var(--cobt)">Operating cash</span><span style="--c:var(--up)">Free cash flow</span><span>faded bar = negative</span></div>`;
+ const row=(l,a,f2=cr0,cls)=>`<tr><td>${l}</td>${a.map(v=>`<td class="${cls?cls(v):''}">${v==null?'—':f2(v)}</td>`).join('')}</tr>`;const pc=v=>v.toFixed(1)+'%',xx=v=>v.toFixed(2)+'×',sg=v=>v<0?'dn':'';
+ const table=`<div class="scroll"><table class="pt"><thead><tr><th>₹ crore</th>${P.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>${row('Revenue',A.rev)}${row('Net profit',A.np,cr0,sg)}${row('Operating cash (CFO)',A.cfo,cr0,sg)}${row('Investing cash (CFI)',A.cfi,cr0,sg)}${row('Financing cash (CFF)',A.cff,cr0,sg)}${row('Capex',A.cx)}<tr class="trow"><td>Free cash flow (CFO − capex)</td>${A.fcf.map(v=>`<td class="${v!=null&&v<0?'dn':''}">${v==null?'—':cr0(v)}</td>`).join('')}</tr>${row('Cash conversion (CFO ÷ profit)',A.conv,xx,v=>v<.7?'dn':v>=.9?'up':'')}${row('CFO margin',A.cfoM,pc)}${row('FCF margin',A.fcfM,pc,sg)}${row('Closing cash',A.cc)}<tr><td>Cash flow profile</td>${A.prof.map(p=>`<td style="white-space:normal;min-width:90px" class="${p?p[2]==='ok'?'up':p[2]==='bad'?'dn':'':''}">${p?esc(p[0]):'—'}</td>`).join('')}</tr></tbody></table></div><p class="k">Free cash flow, conversion and margins are calculated by this site. ${cf.fcfDefinition?'The company\'s own FCF definition: '+T(cf.fcfDefinition)+' — compare like with like.':'Company FCF definitions vary: compare like with like.'}</p>`;
+ const lp=A.prof[li];
+ return `<div class="rsc cf" style="grid-column:1/-1"><h3>2b · Cash flow: where the money moves <small>${esc(cf.unit||'₹ crore')} · Ind AS 7</small></h3>
+ <div class="kpis" style="margin:4px 0 6px"><div><b class="${(A.cfo[li]??0)>=0?'up':'dn'}">${cr0(A.cfo[li])}</b><span>Operating cash ${esc(P[li])}</span></div><div><b class="${(A.fcf[li]??0)>=0?'up':'dn'}">${cr0(A.fcf[li])}</b><span>Free cash flow</span></div><div><b>${A.conv[li]==null?'—':A.conv[li].toFixed(2)+'×'}</b><span>Cash conversion (CFO ÷ profit)</span></div><div><b>${A.fcfM[li]==null?'—':A.fcfM[li].toFixed(1)+'%'}</b><span>FCF margin</span></div><div><b>${lp?esc(lp[0]):'—'}</b><span>${lp?esc(lp[1]):'Cash flow profile'}</span></div></div>
+ ${fin?'<p class="dn">This looks like a financial company: cash flow ratios read differently for lenders and insurers.</p>':''}
+ <div class="rsg"><div>${bridge}</div><div>${walk}</div></div>
+ ${wc}
+ <div class="rsg">${ib}${fb}</div>
+ ${trend}${table}
+ <h4>Red flags to investigate</h4>${A.flags.length?A.flags.map(x=>`<div class="flag2">${esc(x)}</div>`).join(''):'<div class="ok2">No automatic red flags in these figures.</div>'}${A.good.map(x=>`<div class="ok2">${esc(x)}</div>`).join('')}
+ <p class="k">Signals to investigate, not proof of a problem: read them with the industry, the business cycle and the notes to the accounts.</p>
+ ${(cf.notes||[]).length?`<h4>Notes</h4><ul>${cf.notes.map(x=>`<li>${T(x)}</li>`).join('')}</ul>`:''}</div>`}
 
 // ---------- Company research ----------
 let RSMODE=null,rsSample=null,rsCur=null,rsBusy=false,rsNext=0,rsAbort=null,rsStart=0;
@@ -1071,6 +1166,7 @@ function rsRender(){const o=$('#rsOut');if(!rsCur){return}const{q,rep,at,changes
  <div class="rsc"><h3>1 · Business quality <small>${T(c.sc.business)}/10</small></h3><p>${T(r.business?.what)}</p><p><b>Moat:</b> ${T(r.business?.moat)}</p><ul>${(r.business?.notes||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul></div>
  <div class="rsc" style="grid-column:1/-1"><h3>2 · Financial health <small>${T(c.sc.financial)}/10</small></h3>${(fin.rows||[]).length?`<div class="scroll"><table><thead><tr><th>Metric</th>${per.map(p=>`<th class="n">${T(p)}</th>`).join('')}</tr></thead><tbody>${fin.rows.map(rw=>`<tr><td>${T(rw.metric)} <span class="k">${rw.kind==='calculated'?'calc.':''}</span></td>${per.map((_,i)=>`<td class="n">${NF(rw.values?.[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="k">No verified figures found.</p>'}
   <div class="rsg" style="margin-top:10px"><div><b class="up">Strengths</b><ul>${(fin.strengths||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul></div><div><b class="dn">Red flags</b><ul>${(fin.redFlags||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul></div></div></div>
+ ${cfSection(r)}
  <div class="rsc"><h3>3 · Management &amp; governance <small>${T(c.sc.management)}/10</small></h3><p class="k">Promoter holding ${T(r.management?.promoterHolding)} · Pledge ${T(r.management?.pledge)}</p><b class="up">Positives</b><ul>${(r.management?.positives||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul><b class="dn">Warning signs</b><ul>${(r.management?.warnings||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul></div>
  <div class="rsc"><h3>4 · Growth opportunity <small>${T(c.sc.growth)}/10</small></h3><ul>${(r.growth?.drivers||[]).map(x=>`<li>${T(x)}</li>`).join('')}</ul><div class="scroll"><table><thead><tr><th>Case</th><th>Assumptions</th><th>Earnings</th></tr></thead><tbody>${(r.growth?.scenarios||[]).map(s=>`<tr><td><b>${T(s.case)}</b></td><td style="white-space:normal">${T(s.assumptions)}</td><td style="white-space:normal">${T(s.earnings)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="rsc" style="grid-column:1/-1"><h3>5 · Valuation <small>${T(c.sc.valuation)}/10 · ${T(r.valuation?.view)}</small></h3>
