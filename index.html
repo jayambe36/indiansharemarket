@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OrderBlock Live</title>
-<meta name="claude:search" content="A live order block and liquidity scanner for Indian F&O stocks with no login. It ranks the strongest bullish and bearish setups with entry, stop and target, draws candlestick charts with order block zones, support, resistance and liquidity levels, maps the whole market in an X-ray scatter with sector strength, shows a draggable money-flow diagram of where money is moving into rising stocks and out of falling ones, tracks FII and DII cash flows and F&O participant positions in a terminal with commands, screens stocks to fit an investor profile with a 10-stock research report, offers an AI analyst desk with portfolio risk, earnings previews, portfolio building, technical analysis, dividend plans, sector comparison and pattern finding, builds an editable DCF valuation with sensitivity tables, researches any listed company with an AI investment-committee report that updates every 10 minutes, and keeps a trading journal. Looks like a cobalt and white trading terminal, similar to a stock screener or liquidity board.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1240e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>indiansharemarket</title>
+<meta name="claude:search" content="A live order block and liquidity scanner for Indian F&O stocks with no login. It ranks the strongest bullish and bearish setups with entry, stop and target, draws candlestick charts with order block zones, support, resistance and liquidity levels, maps the whole market in an X-ray scatter with sector strength, shows a draggable money-flow diagram of where money is moving into rising stocks and out of falling ones, tracks FII and DII cash flows and F&O participant positions in a terminal with commands, screens stocks to fit an investor profile with a 10-stock research report, offers an AI analyst desk with portfolio risk, earnings previews, portfolio building, technical analysis, dividend plans, sector comparison and pattern finding, builds an editable DCF valuation with sensitivity tables, researches any listed company with an AI investment-committee report that updates every 10 minutes, and keeps a trading journal. On phones it works like a photo-feed app: story circles for top setups, a scrolling feed of stock cards, an explore grid and a profile tab. Looks like a cobalt and white trading terminal, similar to a stock screener or liquidity board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +47,7 @@ nav a.on{color:var(--cobt);border-color:var(--cobt)}
 .ib.on{color:var(--cobt);border-color:var(--cobt)}
 </style>
 <header><div class="wrap">
-<h1><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="9" width="5" height="13" fill="#fff"/><line x1="5.5" y1="4" x2="5.5" y2="26" stroke="#fff" stroke-width="1.6"/><rect x="12.5" y="12" width="5" height="9" fill="#9fb0ff"/><line x1="15" y1="7" x2="15" y2="25" stroke="#9fb0ff" stroke-width="1.6"/><rect x="21" y="5" width="7" height="8" fill="none" stroke="#3ff29a" stroke-width="1.8"/></svg>OrderBlock Live</h1>
+<h1><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="9" width="5" height="13" fill="#fff"/><line x1="5.5" y1="4" x2="5.5" y2="26" stroke="#fff" stroke-width="1.6"/><rect x="12.5" y="12" width="5" height="9" fill="#9fb0ff"/><line x1="15" y1="7" x2="15" y2="25" stroke="#9fb0ff" stroke-width="1.6"/><rect x="21" y="5" width="7" height="8" fill="none" stroke="#3ff29a" stroke-width="1.8"/></svg>indiansharemarket</h1>
 <div class="chips">
 <span class="chip"><span class="dot" id="mDot"></span><span id="mTxt">Checking market…</span></span>
 <span class="chip"><span id="srcTxt">Connecting…</span></span>
@@ -98,7 +101,180 @@ td .sec{display:block;font-size:12px;color:var(--mut)}
 .star.on{color:#f0a400}
 .empty{padding:24px 14px;color:var(--mut)}
 </style>
+<style>
+#mTop,#mNav,#mSeg{display:none}
+@media (max-width:820px){
+ header,body>nav:not(#mNav){display:none!important}
+ #mTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:10px;height:54px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+ #mTop .wm{font:700 22px "Space Grotesk",sans-serif;letter-spacing:-.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mTop .wm i{font-style:normal;color:var(--cobt)}
+ #mTop .ti{font:700 18px "Space Grotesk",sans-serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mi{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);position:relative;flex:none;padding:0}
+ .mi svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mi .bd{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--dn);border:2px solid var(--bg)}
+ #mSeg{display:none;gap:8px;padding:10px 14px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:29}
+ #mSeg.on{display:flex}
+ #mSeg a{flex:none;padding:8px 14px;border-radius:99px;background:var(--pale);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+ #mSeg a.on{background:var(--ink);color:var(--bg)}
+ #mNav{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ #mNav a,#mNav button{flex:1;height:56px;display:grid;place-items:center;color:var(--ink);background:none;border:0;text-decoration:none}
+ #mNav svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #mNav .on svg{stroke-width:2.6}
+ #mNav .on.fillable svg{fill:currentColor}
+ main.wrap{padding:12px 12px 90px}
+ #toasts{bottom:72px}
+ .view h2{font-size:24px!important}
+ .dkback,.view>a.dkback{display:none!important}
+}
+</style>
+<div id="mTop"></div>
+<div id="mSeg"></div>
+<nav id="mNav" aria-label="App">
+ <a href="#feed" data-m="feed" class="fillable" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
+ <a href="#explore" data-m="explore" aria-label="Explore stocks"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+ <button id="mPlus" aria-label="AI tools"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg></button>
+ <a href="#money" data-m="market" aria-label="Market flows"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M14 7h6v6"/></svg></a>
+ <a href="#me" data-m="me" class="fillable" aria-label="My profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</nav>
+
+<style>
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none}
+.sheetbg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:18px 18px 0 0;max-height:82vh;overflow-y:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h3{font-size:18px;margin:4px 0 10px}
+.tl a{display:flex;align-items:center;gap:12px;padding:10px 4px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);min-height:56px}
+.tl a b{font-weight:600;display:block;color:var(--ink)}.tl small{display:block;font-size:13px;color:var(--mut)}
+.tl .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif;color:#fff;flex:none}
+.nl div{padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}.nl em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+</style>
+<div class="sheetbg" id="shBg"></div>
+<div class="sheet" id="shTools" role="dialog" aria-label="AI tools"><div class="grab"></div><h3>Create</h3><div class="tl" id="shToolList"></div></div>
+<div class="sheet" id="shNoti" role="dialog" aria-label="Alerts"><div class="grab"></div><h3>Alerts</h3><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 8px"><span class="k">Sound when a setup enters its order block</span><button class="btn ghost" id="mSound" style="min-height:36px;padding:4px 12px">Off</button></div><div class="nl" id="shNotiList"></div></div>
+
+<style>
+#story{position:fixed;inset:0;z-index:80;background:#05070d;color:#fff;display:none;flex-direction:column;touch-action:none;user-select:none}
+#story.on{display:flex}
+#story .bars{display:flex;gap:3px;padding:10px 10px 6px}
+#story .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+#story .bars i b{display:block;height:100%;width:0;background:#fff}
+#story .sh{display:flex;align-items:center;gap:10px;padding:4px 12px}
+#story .sh .av{width:36px;height:36px;font-size:11px}
+#story .sh strong{font:700 16px "Space Grotesk",sans-serif}
+#story .sh span{font-size:13px;opacity:.75}
+#story .sh button{margin-inline-start:auto;background:none;border:0;color:#fff;font-size:28px;width:44px;height:44px}
+#story .sb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 18px;gap:12px;min-height:0}
+#story .px{font:700 40px/1 "Space Grotesk",sans-serif}
+#story .px small{font-size:18px;margin-inline-start:8px}
+#story canvas{width:100%;height:min(38vh,320px);display:block;border-radius:12px;background:#0c1222}
+#story .slv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#story .slv div{background:#111a30;border-radius:10px;padding:8px 10px}
+#story .slv b{display:block;font:700 17px "Space Grotesk",sans-serif}
+#story .slv span{font-size:12px;opacity:.7}
+#story .tag2{display:inline-block;font-weight:700;padding:4px 10px;border-radius:99px;font-size:13px}
+#story .acts{display:flex;gap:8px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+#story .acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:600}
+#story .hint{font-size:12px;opacity:.55;text-align:center}
+</style>
+<div id="story" role="dialog" aria-label="Setup stories"><div class="bars" id="stBars"></div><div class="sh" id="stHead"></div><div class="sb" id="stBody"></div><div class="acts" id="stActs"></div></div>
+
 <main class="wrap">
+<style>
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;margin:0 -12px;padding-inline:12px}
+.stories::-webkit-scrollbar{display:none}
+.st{flex:none;width:72px;background:none;border:0;padding:0;color:var(--ink);text-align:center;font-size:12px}
+.ring{width:68px;height:68px;border-radius:50%;padding:3px;margin:0 auto 4px;display:grid;place-items:center}
+.ring.b{background:conic-gradient(#08844a,#2fd27a,#1240e0,#08844a)}.ring.r{background:conic-gradient(#cf2230,#ff8a3d,#ff5c69,#cf2230)}.ring.w{background:conic-gradient(#1240e0,#7d97ff,#f0a400,#1240e0)}.ring.seen{background:var(--line)}
+.av{width:100%;height:100%;border-radius:50%;background:var(--pale);border:3px solid var(--bg);display:grid;place-items:center;font:700 12px "Space Grotesk",sans-serif;color:var(--ink);overflow:hidden}
+.st>span:last-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post{border-top:1px solid var(--line);margin:0 -12px;padding:10px 0 14px}
+.ph{display:flex;align-items:center;gap:10px;padding:0 12px 8px}
+.ph .av{width:38px;height:38px;border:0;font-size:11px}
+.ph b{display:block;font-size:15px}.ph span{font-size:12.5px;color:var(--mut)}
+.ph .more{margin-inline-start:auto;font-weight:700;color:var(--cobt);background:none;border:0;min-height:40px;font-size:14px}
+.media{position:relative;background:var(--pale);aspect-ratio:4/3;max-height:70vh;width:100%}
+.media canvas{width:100%;height:100%;display:block}
+.media .big{position:absolute;left:12px;top:10px;font:700 26px/1 "Space Grotesk",sans-serif}
+.media .big small{display:block;font:600 14px Inter,sans-serif;margin-top:4px}
+.media .pill{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff}
+.heart{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.heart svg{width:96px;height:96px;fill:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35));transform:scale(.4)}
+.heart.pop{animation:hp .8s ease}
+@keyframes hp{15%{opacity:1}30%{opacity:1}100%{opacity:0}}
+.heart.pop svg{animation:hs .8s ease}
+@keyframes hs{15%{transform:scale(1.1)}30%{transform:scale(.95)}45%,100%{transform:scale(1)}}
+.acts2{display:flex;align-items:center;gap:4px;padding:4px 6px 2px}
+.acts2 button{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);padding:0}
+.acts2 svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acts2 .liked svg{fill:var(--dn);stroke:var(--dn)}
+.acts2 .sv{margin-inline-start:auto}
+.cap{padding:0 12px;font-size:14.5px;line-height:1.5}
+.cap b{font-weight:700}
+.cap .lv2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cap .lv2 span{background:var(--pale);border-radius:8px;padding:4px 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.cap a{color:var(--mut);text-decoration:none}
+.cap .tm{font-size:12px;color:var(--mut);margin-top:4px}
+.newp{position:sticky;top:64px;z-index:5;display:none;margin:0 auto 8px;width:max-content;background:var(--cob);color:#fff;border:0;border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:0 6px 18px rgba(18,64,224,.35)}
+.newp.on{display:block}
+.pulse{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 12px}
+.pulse h3{font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between}
+.pulse h3 a{font:600 13px Inter,sans-serif;color:var(--cobt);text-decoration:none}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pg div{background:var(--pale);border-radius:10px;padding:8px}
+.pg b{display:block;font:700 18px "Space Grotesk",sans-serif}.pg span{font-size:12px;color:var(--mut)}
+.mfl{display:grid;gap:6px;margin-top:4px}
+.mfl div{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:13px}
+.mfl .tr{height:8px;background:var(--pale);border-radius:4px;overflow:hidden}.mfl .tr i{display:block;height:100%}
+.mfl em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+.xsearch{display:flex;align-items:center;gap:8px;background:var(--pale);border-radius:12px;padding:0 12px;margin-bottom:10px}
+.xsearch svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.xsearch input{flex:1;border:0;background:none;font-size:16px;min-height:44px;color:var(--ink);outline:none}
+.chips3{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin:0 -12px;padding-inline:12px;scrollbar-width:none}
+.chips3::-webkit-scrollbar{display:none}
+.chips3 button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--ink);min-height:38px}
+.chips3 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -12px}
+.tile{aspect-ratio:1;border:0;padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;color:#fff;position:relative;overflow:hidden}
+.tile b{font:700 15px/1.1 "Space Grotesk",sans-serif;word-break:break-word}
+.tile em{font-style:normal;font:700 17px "Space Grotesk",sans-serif}
+.tile span{font-size:11px;opacity:.85}
+.tile .tsc{position:absolute;right:6px;top:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.25);border-radius:99px;padding:1px 6px}
+.links3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.links3 a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.links3 a span{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.prof{display:flex;align-items:center;gap:18px;padding:6px 2px 12px}
+.prof .av{width:84px;height:84px;font-size:22px;border:0;background:var(--cob);color:#fff}
+.prof .ps{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.prof .ps b{display:block;font:700 19px "Space Grotesk",sans-serif}.prof .ps span{font-size:12.5px;color:var(--mut)}
+.ptabs{display:flex;border-top:1px solid var(--line);margin:8px -12px 0}
+.ptabs button{flex:1;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;padding:12px 0;font-weight:600;color:var(--mut);min-height:46px}
+.ptabs button.on{color:var(--ink);border-color:var(--ink)}
+.plist a,.plist div.row{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14.5px}
+.plist span{color:var(--mut);font-size:13px}
+.empty2{padding:26px 8px;text-align:center;color:var(--mut)}
+</style>
+<section class="view" id="v-feed">
+<div class="stories" id="fStories" aria-label="Setup stories"></div>
+<button class="newp" id="fNew">↑ New setups</button>
+<div class="pulse" id="fPulse"></div>
+<div id="fPosts"></div>
+<p class="note" id="fSrc" style="text-align:center;margin:14px 0"></p>
+</section>
+<section class="view" id="v-explore">
+<label class="xsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="xQ" type="search" placeholder="Search stocks, e.g. SBIN" aria-label="Search stocks"></label>
+<div class="chips3" id="xChips"></div>
+<div class="grid3" id="xGrid"></div>
+<div class="links3"><a href="#board">Liquidity board<span>Top 20 bullish and bearish</span></a><a href="#xray">Market map<span>All stocks at a glance</span></a><a href="#money">Money flow<span>Where money moved</span></a><a href="#flows">FII / DII<span>Institutional flows</span></a></div>
+</section>
+<section class="view" id="v-me">
+<div class="prof"><div class="av">You</div><div class="ps"><div><b id="pW">0</b><span>Watching</span></div><div><b id="pT">0</b><span>Trades</span></div><div><b id="pR">—</b><span>Win rate</span></div></div></div>
+<p style="margin:0 2px 10px;font-size:14px"><b>My trading desk</b><br><span class="mut">No login needed. Everything here is saved on this phone only.</span></p>
+<div class="links3" style="margin-top:0"><a href="#journal">Journal<span>Log and review trades</span></a><a href="#learn">How it works<span>Order blocks, scores, cash flow</span></a></div>
+<div class="ptabs"><button data-pt="watch" class="on">Watchlist</button><button data-pt="reports">Reports</button><button data-pt="trades">Trades</button></div>
+<div id="pBody"></div>
+</section>
+
 
 <section class="view" id="v-board">
 <div class="stats" id="stats"></div>
@@ -637,7 +813,7 @@ function checkAlerts(){
  const bulls=ranked(1).slice(0,5).map(x=>x.s),bears=ranked(-1).slice(0,5).map(x=>x.s),hot=new Set([...watch,...bulls,...bears]);
  for(const s in RES){const st=RES[s].status;if(prevStatus[s]&&prevStatus[s]!=='z'&&st==='z'&&hot.has(s)){const r=RES[s];toast(`${s} entered its ${r.dir>0?'bullish':'bearish'} order block ${fmt(r.ob.bot)}–${fmt(r.ob.top)}`,s)}prevStatus[s]=st}
 }
-function toast(msg,s){const t=document.createElement('div');t.className='toast';t.textContent=msg;t.onclick=()=>{openChart(s);t.remove()};$('#toasts').append(t);setTimeout(()=>t.remove(),9000);
+function toast(msg,s){try{NOTI.push({m:msg,t:new Date().toLocaleTimeString('en-IN',{hour12:false,hour:'2-digit',minute:'2-digit'})});if(NOTI.length>50)NOTI.shift();notiUnread++;if(typeof mChrome==='function')mChrome()}catch(e){}const t=document.createElement('div');t.className='toast';t.textContent=msg;t.onclick=()=>{openChart(s);t.remove()};$('#toasts').append(t);setTimeout(()=>t.remove(),9000);
  if(sound&&actx){try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.4);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.4)}catch(e){}}}
 
 function ranked(dir){return Object.entries(RES).filter(([,r])=>!r.choppy&&r.dir===dir).map(([s,r])=>({s,...r})).sort((a,b)=>b.score-a.score)}
@@ -748,9 +924,9 @@ function renderJ(){
 
 // ---------- router ----------
 function render(){renderHead();
- if(view==='board')renderBoard();else if(view==='chart'){renderChartSide();drawChart()}else if(view==='xray')renderX();else if(view==='journal')renderJ();else if(view==='flows')renderFlows();else if(view==='money')renderMoney();else if(view==='research'){if(rsCur)rsRender();else rsStatus()}}
-function route(){let v=(location.hash||'#board').slice(1);let tool=null;if(v.startsWith('desk-')){tool=v.slice(5);v='desk'}view=['board','chart','xray','money','flows','screener','research','dcf','desk','journal','learn'].includes(v)?v:'board';
- document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));const nv=['screener','research','dcf','desk'].includes(view)?'desk':view;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));if(view==='desk'&&typeof dkOpen==='function')dkOpen(tool);render()}
+ if(view==='board')renderBoard();else if(view==='chart'){renderChartSide();drawChart()}else if(view==='xray')renderX();else if(view==='journal')renderJ();else if(view==='flows')renderFlows();else if(view==='money')renderMoney();else if(view==='research'){if(rsCur)rsRender();else rsStatus()}else if(view==='feed')renderFeed(false);else if(view==='explore')renderExplore();else if(view==='me')renderMe();if(typeof mChrome==='function')mChrome()}
+function route(){let v=(location.hash||(matchMedia('(max-width:820px)').matches?'#feed':'#board')).slice(1);let tool=null;if(v.startsWith('desk-')){tool=v.slice(5);v='desk'}view=['board','chart','xray','money','flows','screener','research','dcf','desk','journal','learn','feed','explore','me'].includes(v)?v:(matchMedia('(max-width:820px)').matches?'feed':'board');
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));const nv=['screener','research','dcf','desk'].includes(view)?'desk':view;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));if(view==='desk'&&typeof dkOpen==='function')dkOpen(tool);if(typeof closeSheets==='function')closeSheets();if(view==='feed'&&typeof renderFeed==='function')renderFeed(true);render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 // ---------- events ----------
@@ -1196,7 +1372,7 @@ async function rsRun(q,lang,isRefresh){q=String(q||'').trim();if(!q||rsBusy)retu
 $('#rsForm').addEventListener('submit',e=>{e.preventDefault();if(rsAbort&&rsBusy){try{rsAbort.abort()}catch(err){}rsBusy=false}rsRun($('#rsQ').value,$('#rsLang').value,false)});
 $('#rsLang').value=store.get('ob.rs.lang','en');$('#rsLang').addEventListener('input',()=>store.set('ob.rs.lang',$('#rsLang').value));
 $('#rsAuto').checked=store.get('ob.rs.auto',true);$('#rsAuto').addEventListener('input',()=>{store.set('ob.rs.auto',$('#rsAuto').checked);rsStatus()});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-rs]');if(a){e.preventDefault();$('#rsQ').value=a.dataset.rs;rsRun(a.dataset.rs,$('#rsLang').value,false)}const oc=e.target.closest('[data-oc]');if(oc)openChart(oc.dataset.oc)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rs]');if(a){e.preventDefault();$('#rsQ').value=a.dataset.rs;if(location.hash!=='#research')location.hash='research';rsRun(a.dataset.rs,$('#rsLang').value,false)}const oc=e.target.closest('[data-oc]');if(oc)openChart(oc.dataset.oc)});
 setInterval(()=>{if(view!=='research')return;rsStatus();if(rsCur&&!rsBusy&&$('#rsAuto').checked&&Date.now()>=rsNext&&document.visibilityState==='visible')rsRun(rsCur.q,rsCur.lang,true)},1000);
 rsInit();
 
@@ -1468,6 +1644,116 @@ $('#dkForm').addEventListener('submit',async e=>{e.preventDefault();if(dkBusy||!
  catch(err){const msg=err.code==='rate_limited'?'Claude usage limit reached for now. Try again later.':err.code==='not_granted'?'This tool needs permission to use Claude on this page.':String(err.message||err);$('#dkOut').innerHTML=`<div class="rsload dn">Could not finish: ${esc(msg)}</div>`;$('#dkSt').textContent=''}
  finally{clearInterval(tk);dkBusy=false;const b=$('#dkGo');if(b)b.disabled=false}});
 $('#dkBack').onclick=()=>{location.hash='desk'};
+
+// ---------- Mobile app shell ----------
+const MQ=matchMedia('(max-width:820px)');const isM=()=>MQ.matches;
+const NOTI=[];let notiUnread=0;
+const TITLES={chart:'Chart',board:'Liquidity board',xray:'Market map',money:'Money flow',flows:'FII / DII',screener:'Stock screener',research:'Company research',dcf:'DCF valuation',desk:'AI desk',journal:'Journal',learn:'How it works'};
+const SVG={bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.7 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21.1 8.7 19.6 11.9 17.5 16.4 12 21 12 21z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>'};
+// top bar + segments + nav state
+function mChrome(){if(!isM())return;const home=['feed','explore','me'].includes(view);const top=$('#mTop');
+ top.innerHTML=home?`<span class="wm">indian<i>share</i>market</span><button class="mi" id="mBell" aria-label="Alerts">${SVG.bell}${notiUnread?'<span class="bd"></span>':''}</button>`
+  :`<button class="mi" id="mBack" aria-label="Back">${SVG.back}</button><span class="ti">${esc(view==='chart'?sel:TITLES[view]||'')}</span><button class="mi" id="mBell" aria-label="Alerts">${SVG.bell}${notiUnread?'<span class="bd"></span>':''}</button>`;
+ const mk=['money','flows','xray','board'].includes(view);const seg=$('#mSeg');seg.classList.toggle('on',mk);
+ if(mk)seg.innerHTML=[['money','Money flow'],['flows','FII / DII'],['xray','Market map'],['board','Liquidity board']].map(([h,l])=>`<a href="#${h}" class="${view===h?'on':''}">${l}</a>`).join('');
+ const nm=view==='feed'?'feed':['explore','chart'].includes(view)?'explore':mk?'market':['me','journal','learn'].includes(view)?'me':'';
+ document.querySelectorAll('#mNav [data-m]').forEach(a=>a.classList.toggle('on',a.dataset.m===nm));
+ const b=$('#mBack');if(b)b.onclick=()=>{if(history.length>1)history.back();else location.hash='feed'};$('#mBell').onclick=()=>openSheet('shNoti')}
+// sheets
+function openSheet(id){$('#shBg').classList.add('on');$('#'+id).classList.add('on');if(id==='shNoti'){notiUnread=0;renderNoti();mChrome()}}
+function closeSheets(){$('#shBg').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+$('#shBg').onclick=closeSheets;
+document.querySelectorAll('.sheet').forEach(s=>{let y0=null;s.addEventListener('touchstart',e=>{if(s.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});s.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeSheets();y0=null})});
+const TOOLS=[['#screener','01','Stock screener','10 picks that fit your goals','#1240e0'],['#research','CR','Company research','Full report, updates every 10 min','#0b0f1a'],['#dcf','02','DCF valuation','What a company is really worth','#7c3aed'],['#desk-risk','03','Portfolio risk','Risks hiding in your holdings','#cf2230'],['#desk-earnings','04','Earnings preview','Before results day','#d97706'],['#desk-build','05','Portfolio builder','A full plan from scratch','#08844a'],['#desk-tech','06','Technical analysis','Entry, stop and target','#0891b2'],['#desk-dividend','07','Dividend plan','Monthly passive income','#65a30d'],['#desk-sector','08','Sector comparison','Strongest company in a sector','#db2777'],['#desk-pattern','09','Pattern finder','Seasonality and hidden edges','#475569'],['#journal','+','Log a trade','Add to your journal','#ea580c']];
+$('#shToolList').innerHTML=TOOLS.map(([h,n,t,s,c])=>`<a href="${h}"><span class="ic" style="background:${c}">${esc(n)}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></a>`).join('');
+$('#shToolList').addEventListener('click',()=>closeSheets());$('#mPlus').onclick=()=>openSheet('shTools');
+function renderNoti(){$('#shNotiList').innerHTML=NOTI.length?NOTI.slice().reverse().map(n=>`<div>${esc(n.m)}<em>${n.t}</em></div>`).join(''):'<div class="empty2">No alerts yet. You\'ll see one when a watched or top stock enters its order block.</div>';$('#mSound').textContent=sound?'On':'Off'}
+$('#mSound').onclick=()=>{$('#bell').click();renderNoti()};
+// avatar initials
+const ini=s=>esc(String(s).replace(/[^A-Z0-9&]/gi,'').slice(0,4));
+// ---------- feed ----------
+let feedSyms=[],feedIO=null;const feedVis=new Set();
+function feedList(){const b=ranked(1),r=ranked(-1),out=[];for(let i=0;i<15;i++){if(b[i])out.push(b[i]);if(r[i])out.push(r[i])}return out.filter(x=>x.score>0)}
+function storyList(){const w=[...watch].filter(s=>RES[s]).map(s=>({s,k:'w'}));const b=ranked(1).slice(0,8).map(x=>({s:x.s,k:'b'})),r=ranked(-1).slice(0,8).map(x=>({s:x.s,k:'r'}));const seen=new Set(),out=[];for(const x of[...w,...b,...r])if(!seen.has(x.s)){seen.add(x.s);out.push(x)}return out}
+let storySeen=new Set(store.get('ob.storySeen',[]));
+let storyKey='';function renderStories(){const L=storyList();const key=L.map(x=>x.s+x.k+(storySeen.has(x.s)?1:0)).join();if(key===storyKey&&$('#fStories').children.length)return;storyKey=key;$('#fStories').innerHTML=L.map((x,i)=>`<button class="st" data-st="${i}"><span class="ring ${storySeen.has(x.s)?'seen':x.k}"><span class="av">${ini(x.s)}</span></span><span>${esc(x.s)}</span></button>`).join('')||'<span class="k">Loading setups…</span>'}
+function drawSpark(cv,s,big){const c=DATA[s],A=RES[s];if(!c||!A)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const bars=c.slice(-(big?90:70));let hi=-Infinity,lo=Infinity;for(const b of bars){hi=Math.max(hi,b[2]);lo=Math.min(lo,b[3])}for(const v of[A.sl,A.tg,A.ob?.top,A.ob?.bot])if(v!=null&&isFinite(v)&&Math.abs(v-A.ltp)<A.atr*10){hi=Math.max(hi,v);lo=Math.min(lo,v)}
+ const pad=(hi-lo)*.08||1;hi+=pad;lo-=pad;const top=big?10:58,bot=10,Y=v=>top+(hi-v)/(hi-lo)*(h-top-bot),bw=w/bars.length;const dark=big||matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const UP=big?'#2fd27a':col('--up'),DN=big?'#ff5c69':col('--dn'),MU=big?'rgba(255,255,255,.55)':col('--mut');
+ if(A.ob){const c2=A.dir>0?UP:DN;x.fillStyle=alpha(c2.startsWith('#')?hexRgb(c2):c2,.18);x.fillRect(0,Y(A.ob.top),w,Math.max(2,Y(A.ob.bot)-Y(A.ob.top)))}
+ bars.forEach((b,i)=>{const[,o,hh,l,cl]=b,cx=i*bw+bw/2,u=cl>=o;x.strokeStyle=x.fillStyle=u?UP:DN;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(hh));x.lineTo(cx,Y(l));x.stroke();const y1=Y(Math.max(o,cl)),y2=Y(Math.min(o,cl));x.fillRect(cx-bw*.32,y1,Math.max(1,bw*.64),Math.max(1,y2-y1))});
+ const ln=(v,c3,d)=>{if(v==null||!isFinite(v)||v<lo||v>hi)return;x.strokeStyle=c3;x.setLineDash(d);x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(v));x.lineTo(w,Y(v));x.stroke();x.setLineDash([])};
+ ln(A.tg,UP,[5,4]);ln(A.sl,DN,[5,4]);ln(A.en,MU,[2,3])}
+const hexRgb=hx=>{const n=parseInt(hx.slice(1),16);return`rgb(${n>>16&255},${n>>8&255},${n&255})`};
+function postHtml(x){const r=x,w=watch.has(x.s),k=r.dir>0?'Bullish':'Bearish',c=r.dir>0?'var(--up)':'var(--dn)';
+ return `<article class="post" data-ps="${esc(x.s)}"><div class="ph"><span class="av" style="background:${r.dir>0?'var(--upbg)':'var(--dnbg)'};color:${c}">${ini(x.s)}</span><div><b>${esc(x.s)}</b><span>${esc(secOf(x.s))} · score ${r.score}</span></div><button class="more" data-oc="${esc(x.s)}">Chart</button></div>
+ <div class="media" data-media="${esc(x.s)}"><canvas aria-label="${esc(x.s)} price chart"></canvas><div class="big" style="color:var(--ink)"><span data-f="px">₹${fmt(r.ltp)}</span><small class="${r.chg>=0?'up':'dn'}" data-f="chg">${r.chg>=0?'+':''}${r.chg.toFixed(2)}%</small></div><span class="pill" style="background:${c}">${k}${r.status==='z'?' · in zone':r.status==='a'?' · near':''}</span><div class="heart">${SVG.heart}</div></div>
+ <div class="acts2"><button data-like="${esc(x.s)}" class="${w?'liked':''}" aria-label="Watch ${esc(x.s)}">${SVG.heart}</button><button data-rs="${esc(x.s)}" aria-label="Research ${esc(x.s)}">${SVG.chat}</button><button data-share="${esc(x.s)}" aria-label="Share">${SVG.send}</button><button class="sv" data-log="${esc(x.s)}" aria-label="Log trade">${SVG.save}</button></div>
+ <div class="cap"><b>${esc(x.s)}</b> ${k.toLowerCase()} order block ${r.ob?`₹${fmt(r.ob.bot)}–${fmt(r.ob.top)}`:'not found yet'}. ${r.dir>0?'Buyers stepped in here last time.':'Sellers stepped in here last time.'}
+ <div class="lv2"><span>Entry ₹${fmt(r.en)}</span><span class="dn">Stop ₹${fmt(r.sl)}</span><span class="up">Target ₹${fmt(r.tg)}</span><span>R:R ${r.rr.toFixed(1)}</span></div>
+ <a href="#research" data-rs="${esc(x.s)}">Tap 💬 for the full company report</a><div class="tm" data-f="tm">${MODE==='live'?'Live':'Sample data'} · updated just now</div></div></article>`}
+function renderPulse(){const all=Object.values(RES);if(!all.length){$('#fPulse').innerHTML='';return}const bu=all.filter(r=>!r.choppy&&r.dir>0).length,be=all.filter(r=>!r.choppy&&r.dir<0).length,avg=all.reduce((s,r)=>s+r.chg,0)/all.length;
+ let mf='';try{if(DEALS){const{inn,out}=moneyRows();const L=[...inn.slice(0,3),...out.slice(0,2)];const m=Math.max(1,...L.map(a=>Math.abs(a.mf)));mf=`<div class="mfl">${L.map(a=>`<div><span><b>${esc(a.s)}</b></span><span class="tr"><i style="width:${Math.abs(a.mf)/m*100}%;background:var(${a.mf>=0?'--up':'--dn'})"></i></span><em class="${a.mf>=0?'up':'dn'}">${crore(a.mf)}</em></div>`).join('')}</div>`}}catch(e){}
+ const c=FLOW&&FLOW.cash;$('#fPulse').innerHTML=`<h3>Market today <a href="#money">See flows</a></h3><div class="pg"><div><b class="up">${bu}</b><span>Bullish</span></div><div><b class="dn">${be}</b><span>Bearish</span></div><div><b class="${avg>=0?'up':'dn'}">${avg>=0?'+':''}${avg.toFixed(2)}%</b><span>Avg move</span></div>${c?`<div><b class="${c.fii.net>=0?'up':'dn'}">${crs(c.fii.net)}</b><span>FII ₹ Cr</span></div><div><b class="${c.dii.net>=0?'up':'dn'}">${crs(c.dii.net)}</b><span>DII ₹ Cr</span></div><div><b>${esc(String(c.date).slice(0,6))}</b><span>${FMODE==='live'?'NSE':'Sample'}</span></div>`:''}</div>${mf?`<h3 style="margin-top:12px">Biggest money flows <a href="#money">All</a></h3>${mf}`:''}`}
+function renderFeed(rebuild){if(!Object.keys(RES).length)return;renderStories();renderPulse();const L=feedList();
+ if(rebuild||!feedSyms.length){feedSyms=L.map(x=>x.s);$('#fPosts').innerHTML=L.map(postHtml).join('')||'<div class="empty2">No clear setups right now.</div>';$('#fNew').classList.remove('on');
+  if(feedIO)feedIO.disconnect();feedVis.clear();feedIO=new IntersectionObserver(es=>{for(const e of es){const s=e.target.dataset.media;if(e.isIntersecting){feedVis.add(s);drawSpark(e.target.querySelector('canvas'),s)}else feedVis.delete(s)}},{rootMargin:'200px'});document.querySelectorAll('#fPosts .media').forEach(m=>feedIO.observe(m))}
+ else{for(const el of document.querySelectorAll('#fPosts .post')){const s=el.dataset.ps,r=RES[s];if(!r)continue;el.querySelector('[data-f=px]').textContent='₹'+fmt(r.ltp);const ch=el.querySelector('[data-f=chg]');ch.textContent=(r.chg>=0?'+':'')+r.chg.toFixed(2)+'%';ch.className=r.chg>=0?'up':'dn';if(feedVis.has(s))drawSpark(el.querySelector('canvas'),s)}
+  const cur=new Set(feedSyms.slice(0,6)),nw=L.slice(0,6).filter(x=>!cur.has(x.s)).length;if(nw>=2)$('#fNew').classList.add('on')}
+ $('#fSrc').textContent=MODE==='live'?'Live NSE prices · not investment advice':'Sample data: prices move on a simulated feed · not investment advice'}
+$('#fNew').onclick=()=>{renderFeed(true);scrollTo({top:0,behavior:'smooth'})};
+// feed interactions
+let lastTap={t:0,s:null};
+document.addEventListener('click',async e=>{
+ const m=e.target.closest('.media[data-media]');if(m){const s=m.dataset.media,now=Date.now();if(lastTap.s===s&&now-lastTap.t<320){if(!watch.has(s))toggleWatch(s);const h=m.querySelector('.heart');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');const lb=document.querySelector(`[data-like="${CSS.escape(s)}"]`);if(lb)lb.classList.add('liked');lastTap={t:0,s:null}}else lastTap={t:now,s};return}
+ const lk=e.target.closest('[data-like]');if(lk){const s=lk.dataset.like;toggleWatch(s);lk.classList.toggle('liked',watch.has(s));return}
+ const sh=e.target.closest('[data-share]');if(sh){const s=sh.dataset.share,r=RES[s];if(!r)return;const txt=`${s} ${r.dir>0?'bullish':'bearish'} order block ${r.ob?fmt(r.ob.bot)+'–'+fmt(r.ob.top):''} · entry ${fmt(r.en)} · stop ${fmt(r.sl)} · target ${fmt(r.tg)} — indiansharemarket`;
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(err){if(err&&err.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Setup copied — paste it anywhere')}catch(err){toast('Could not copy on this device')}return}
+ const lg=e.target.closest('[data-log]');if(lg){sel=lg.dataset.log;$('#cLog').click();return}
+ const st=e.target.closest('[data-st]');if(st){openStory(+st.dataset.st);return}
+ const tl=e.target.closest('[data-tile]');if(tl){openChart(tl.dataset.tile);return}
+},true);
+// ---------- stories ----------
+let stL=[],stI=0,stT0=0,stPaused=0,stRaf=0;const ST_MS=6000;
+function openStory(i){stL=storyList();if(!stL.length)return;stI=i;$('#story').classList.add('on');document.body.style.overflow='hidden';stShow()}
+function closeStory(){$('#story').classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(stRaf);renderStories()}
+function stShow(){const x=stL[stI];if(!x){closeStory();return}const s=x.s,r=RES[s];if(!r){stNext();return}storySeen.add(s);store.set('ob.storySeen',[...storySeen].slice(-200));
+ $('#stBars').innerHTML=stL.map((_,i)=>`<i><b style="width:${i<stI?100:0}%"></b></i>`).join('');
+ const k=r.choppy?'Choppy':r.dir>0?'Bullish':'Bearish',c=r.dir>0?'#2fd27a':'#ff5c69';
+ $('#stHead').innerHTML=`<span class="av" style="background:#111a30;color:#fff">${ini(s)}</span><div><strong>${esc(s)}</strong><br><span>${esc(secOf(s))} · ${x.k==='w'?'on your watchlist':'top '+k.toLowerCase()+' setup'}</span></div><button aria-label="Close" id="stX">×</button>`;
+ $('#stBody').innerHTML=`<div><span class="tag2" style="background:${c};color:#05070d">${k} · score ${r.score}</span></div><div class="px">₹${fmt(r.ltp)}<small style="color:${r.chg>=0?'#2fd27a':'#ff5c69'}">${r.chg>=0?'+':''}${r.chg.toFixed(2)}%</small></div><canvas id="stCv"></canvas>
+  <div class="slv"><div><b>₹${fmt(r.en)}</b><span>Entry</span></div><div><b style="color:#ff5c69">₹${fmt(r.sl)}</b><span>Stop loss</span></div><div><b style="color:#2fd27a">₹${fmt(r.tg)}</b><span>Target</span></div></div>
+  <div style="font-size:14.5px;opacity:.9">Order block ${r.ob?'₹'+fmt(r.ob.bot)+'–'+fmt(r.ob.top):'not found'} · ${r.status==='z'?'price is inside it now':r.status==='a'?'price is close to it':'price is away from it'} · reward to risk ${r.rr.toFixed(1)}</div><div class="hint">Tap right for next · left for back · hold to pause · swipe down to close</div>`;
+ $('#stActs').innerHTML=`<button data-sa="chart">Chart</button><button data-sa="watch">${watch.has(s)?'★ Watching':'☆ Watch'}</button><button data-sa="rs">Research</button>`;
+ $('#stX').onclick=e=>{e.stopPropagation();closeStory()};
+ requestAnimationFrame(()=>drawSpark($('#stCv'),s,true));stT0=performance.now();stPaused=0;cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(stTick)}
+function stTick(t){if(!stPaused){const p=Math.min(1,(t-stT0)/ST_MS);const b=$('#stBars').children[stI]?.firstChild;if(b)b.style.width=p*100+'%';if(p>=1){stNext();return}}else stT0+=16;stRaf=requestAnimationFrame(stTick)}
+function stNext(){stI++;if(stI>=stL.length)closeStory();else stShow()}function stPrev(){stI=Math.max(0,stI-1);stShow()}
+(()=>{const S=$('#story');let x0=0,y0=0,t0=0;S.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=e.clientY;t0=Date.now();stPaused=1});
+ S.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;stPaused=0;const dy=e.clientY-y0,dx=e.clientX-x0;if(dy>80&&Math.abs(dy)>Math.abs(dx)){closeStory();return}if(Date.now()-t0>350)return;if(dx<-60)return stNext();if(dx>60)return stPrev();if(e.clientX<innerWidth*.33)stPrev();else stNext()});
+ $('#stActs').addEventListener('click',e=>{const b=e.target.closest('[data-sa]');if(!b)return;const s=stL[stI].s;if(b.dataset.sa==='watch'){toggleWatch(s);b.textContent=watch.has(s)?'★ Watching':'☆ Watch';return}closeStory();if(b.dataset.sa==='chart')openChart(s);else{$('#rsQ').value=s;location.hash='research';rsRun(s,$('#rsLang').value,false)}});
+ addEventListener('keydown',e=>{if(!S.classList.contains('on'))return;if(e.key==='ArrowRight')stNext();if(e.key==='ArrowLeft')stPrev();if(e.key==='Escape')closeStory()})})();
+// ---------- explore ----------
+let xSec='All';
+function renderExplore(){const secs=['All','Watchlist',...SECS];$('#xChips').innerHTML=secs.map(s=>`<button data-xs="${esc(s)}" class="${s===xSec?'on':''}">${esc(s)}</button>`).join('');
+ const q=$('#xQ').value.trim().toUpperCase();let L=Object.entries(RES).map(([s,r])=>({s,...r}));if(q)L=L.filter(x=>x.s.includes(q));if(xSec==='Watchlist')L=L.filter(x=>watch.has(x.s));else if(xSec!=='All')L=L.filter(x=>secOf(x.s)===xSec);
+ L.sort((a,b)=>b.score-a.score||Math.abs(b.chg)-Math.abs(a.chg));
+ $('#xGrid').innerHTML=L.map(x=>{const t=Math.min(1,Math.abs(x.chg)/3),bg=x.choppy?`rgba(110,118,140,${.55+t*.3})`:x.chg>=0?`rgba(8,132,74,${.5+t*.5})`:`rgba(207,34,48,${.5+t*.5})`;
+  return `<button class="tile" data-tile="${esc(x.s)}" style="background:${bg}"><b>${esc(x.s)}</b>${x.score?`<span class="tsc">${x.score}</span>`:''}<span>${esc(secOf(x.s))}</span><em>${x.chg>=0?'+':''}${x.chg.toFixed(2)}%</em></button>`}).join('')||'<div class="empty2" style="grid-column:1/-1">No stocks match.</div>'}
+$('#xQ').addEventListener('input',renderExplore);$('#xChips').addEventListener('click',e=>{const b=e.target.closest('[data-xs]');if(b){xSec=b.dataset.xs;renderExplore()}});
+// ---------- profile ----------
+let pTab='watch';
+function renderMe(){const closed=J.filter(t=>pnl(t)!=null),wins=closed.filter(t=>pnl(t)>0);$('#pW').textContent=watch.size;$('#pT').textContent=J.length;$('#pR').textContent=closed.length?Math.round(wins.length/closed.length*100)+'%':'—';
+ document.querySelectorAll('.ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.pt===pTab));let h='';
+ if(pTab==='watch'){const L=[...watch].filter(s=>RES[s]);h=L.length?`<div class="grid3" style="margin-top:3px">${L.map(s=>{const x=RES[s],bg=x.chg>=0?'rgba(8,132,74,.85)':'rgba(207,34,48,.85)';return`<button class="tile" data-tile="${esc(s)}" style="background:${bg}"><b>${esc(s)}</b><span>₹${fmt(x.ltp)}</span><em>${x.chg>=0?'+':''}${x.chg.toFixed(2)}%</em></button>`}).join('')}</div>`:'<div class="empty2">Tap ♡ on any setup, or double-tap its chart, to watch it here.</div>'}
+ else if(pTab==='reports'){const R=store.get('ob.rs.recent',[]);h=R.length?`<div class="plist">${R.map(q=>`<a href="#research" data-rs="${esc(q)}"><b>${esc(q)}</b><span>Company report ›</span></a>`).join('')}</div>`:'<div class="empty2">Company reports you open will appear here.</div>'}
+ else{h=J.length?`<div class="plist">${J.slice(0,30).map(t=>{const p=pnl(t);return`<div class="row"><span style="color:var(--ink)"><b>${esc(t.s)}</b> ${esc(t.side)} · ${esc(t.d)}</span><b class="${p==null?'':p>=0?'up':'dn'}">${p==null?'open':'₹'+p.toLocaleString('en-IN',{maximumFractionDigits:0})}</b></div>`}).join('')}</div>`:'<div class="empty2">No trades yet. Tap the bookmark on a setup to log one.</div>'}
+ $('#pBody').innerHTML=h}
+document.querySelector('.ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){pTab=b.dataset.pt;renderMe()}});
+MQ.addEventListener('change',()=>{mChrome();render()});
 
 // ---------- data source ----------
 async function tryLive(){
